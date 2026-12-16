@@ -24,3 +24,13 @@ erreur indiqué dans github : [ERROR] Failed to execute goal org.apache.maven.pl
 
 On refait la même chose pour le build 21 et on voit que les deux build fonctionnent grâce à la rétrocompatibilité  : 
 ![alt text](image-3.png)
+
+
+### Étape 9 (partie 4) — upload du fichier et test local
+
+
+Ouverture de l'app en local :
+![alt text](image-4.png)
+
+### Étape 10 — Upload sans fichier
+- **Prédiction :** Le job restera vert et aucun artifact ne sera généré.
