@@ -34,3 +34,9 @@ Ouverture de l'app en local :
 
 ### Étape 10 — Upload sans fichier
 - **Prédiction :** Le job restera vert et aucun artifact ne sera généré.
+Après retrait de la ligne if not found, on voit que le build passe malgré un path incorrect.
+
+![alt text](image-5.png)
+
+en revanche on a bien la ligne d'avertissement 
+ Warning: No files were found with the provided path: camarcherapas/demo-cicd-*.jar. No artifacts will be uploaded.
