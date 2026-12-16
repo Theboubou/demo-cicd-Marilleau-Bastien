@@ -21,3 +21,6 @@
 On voit que le build 25 à réussi et que le 21 a échoué, c'est cohérent par rapport aux modifications qu'on a faite dans le ci.yml dans le dernier commit.
 
 erreur indiqué dans github : [ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:compile (default-compile) on project demo-cicd: Fatal error compiling: error: release version 25 not supported -> [Help 1]
+
+On refait la même chose pour le build 21 et on voit que les deux build fonctionnent grâce à la rétrocompatibilité  : 
+![alt text](image-3.png)
