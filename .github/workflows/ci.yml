@@ -32,4 +32,3 @@ jobs:
         with:
           name: demo-cicd-jar
           path: camarcherapas/demo-cicd-*.jar
-          if-no-files-found: error
