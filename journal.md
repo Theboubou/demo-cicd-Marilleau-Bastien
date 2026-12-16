@@ -16,3 +16,8 @@
 
 ### Étape 7 — Matrice JDK
 - **Prédiction :** Seule la branche `build (25)` compilera. Cela est dù au fait qu'on ne connait pas la cible : `--release 25`.
+
+![On voit bien que le run a échoué](image.png)![IDEM](image-1.png)![](image-2.png)
+On voit que le build 25 à réussi et que le 21 a échoué, c'est cohérent par rapport aux modifications qu'on a faite dans le ci.yml dans le dernier commit.
+
+erreur indiqué dans github : [ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:compile (default-compile) on project demo-cicd: Fatal error compiling: error: release version 25 not supported -> [Help 1]
