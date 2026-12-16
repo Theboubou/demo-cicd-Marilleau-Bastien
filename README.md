@@ -40,3 +40,5 @@ TP. Ne déployez jamais ce projet en l'état ailleurs qu'en salle.
 
 **Aucun `Dockerfile`, aucun workflow, aucun seuil de couverture, aucune analyse statique.** Ce sont
 les TP 07 à 13 qui les ajoutent. Le `// TODO (TP 08)` de `Version.java` ouvre le cycle TDD.
+
+Test de validation CI sur Pull Request.
