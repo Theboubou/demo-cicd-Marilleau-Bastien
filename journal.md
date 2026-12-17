@@ -273,3 +273,32 @@ On supprime ensuite les lignes qu'on a ajouté dans Version.Java et les test en 
 [INFO] Finished at: 2026-12-17T13:56:31+01:00
 [INFO] ------------------------------------------------------------------------
 PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> 
+
+
+
+Vérification de la protectio, de la bracnhe main, on voit que ça fonctionne bien
+
+nothing to commit, working tree clean
+PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> git commit --allow-empty -m "Test protection main"
+[main 0c97195] Test protection main
+PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> git commit --allow-empty -m "Test protection main"
+[main 6c22611] Test protection main
+PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> git push
+Enumerating objects: 2, done.
+Counting objects: 100% (2/2), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (2/2), 259 bytes | 259.00 KiB/s, done.
+Total 2 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1/1), done.
+remote: error: GH013: Repository rule violations found for refs/heads/main.
+remote: Review all repository rules at https://github.com/Theboubou/demo-cicd-Marilleau-Bastien/rules?ref=refs%2Fheads%2Fmain
+remote: 
+remote: - Changes must be made through a pull request.
+remote: 
+remote: - 2 of 2 required status checks are expected.
+remote: 
+To https://github.com/Theboubou/demo-cicd-Marilleau-Bastien.git
+ ! [remote rejected] main -> main (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/Theboubou/demo-cicd-Marilleau-Bastien.git'
+PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> 
