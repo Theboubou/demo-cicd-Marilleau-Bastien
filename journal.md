@@ -302,3 +302,8 @@ To https://github.com/Theboubou/demo-cicd-Marilleau-Bastien.git
  ! [remote rejected] main -> main (push declined due to repository rule violations)
 error: failed to push some refs to 'https://github.com/Theboubou/demo-cicd-Marilleau-Bastien.git'
 PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> 
+
+
+etape 18 : 
+[WARNING] Rule violated for class org.sebsy.cicd.Version: instructions covered ratio is 0.75, but expected minimum is 0.80
+[ERROR] Failed to execute goal org.jacoco:jacoco-maven-plugin:0.8.15:check (check) on project demo-cicd: Coverage checks have not been met. See log for details. -> [Help 1]
