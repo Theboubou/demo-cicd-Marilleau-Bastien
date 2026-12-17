@@ -66,4 +66,30 @@ class VersionTest {
 
     assertTrue(majorBump.compareTo(highMinor) > 0);
   }
+
+  @Test
+  @DisplayName("a fix increments only the patch")
+  void next_patch_increments_only_patch() {
+    Version next = Version.parse("1.4.2").nextPatch();
+
+    assertEquals("1.4.3", next.toString());
+  }
+
+  @Test
+  @DisplayName("negative version numbers are rejected")
+  void negative_numbers_are_rejected() {
+    assertThrows(IllegalArgumentException.class, () -> new Version(-1, 0, 0));
+  }
+
+  @Test
+  @DisplayName("non-numeric version parts are rejected")
+  void parse_rejects_non_numeric_parts() {
+    assertThrows(IllegalArgumentException.class, () -> Version.parse("1.a.2"));
+  }
+
+  @Test
+  @DisplayName("patch breaks ties when major and minor match")
+  void compare_uses_patch_when_major_and_minor_match() {
+    assertTrue(Version.parse("1.4.3").compareTo(Version.parse("1.4.2")) > 0);
+  }
 }

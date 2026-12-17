@@ -144,5 +144,82 @@ On modifie le POM;XML POUR activer le seuill Jacocode 80%
 
 - **Prédiction :** Je pense que le build ne passera probablement pas les 80 % car aucun test n'appelle `nextPatch()`, et les cas d'erreur nombres négatifs et `NumberFormatException` ne sont pas testés non plus.
 
+-**Resultat :** [INFO] Replacing original artifact with shaded artifact.
+[INFO] 
+[INFO] --- jacoco:0.8.15:report (report) @ demo-cicd ---
+[INFO] Loading execution data file C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien\target\jacoco.exec
+[INFO] Analyzed bundle 'demo-cicd' with 2 classes
+[INFO] 
+[INFO] --- jacoco:0.8.15:check (check) @ demo-cicd ---
+[INFO] Loading execution data file C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien\target\jacoco.exec
+[INFO] Analyzed bundle 'demo-cicd' with 2 classes
+[WARNING] Rule violated for class org.sebsy.cicd.Version: instructions covered ratio is 0.75, but expected minimum is 0.80
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.799 s
+[INFO] Finished at: 2026-12-17T11:18:25+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.jacoco:jacoco-maven-plugin:0.8.15:check (check) on project demo-cicd: Coverage checks have not been met. See log for details. -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+
+On observe que le build a échoué comme dans notre prédiction (je suis devin en fait). Le build échoue sous les 80 % (75 %, 33 instructions manquées sur 136) à cause de `nextPatch()` à 0 %, et le rapport montre en plus les 3 branches négatives et le `throw` non couverts dans `Version(int, int, int)` (69 %, 50 % de branches), le `catch` de `parse(String)` (81 %, 2 lignes) et la branche `patch` de `compareTo(Version)` (80 %, 75 % de branches).
+
+On voit l'erreur dans la ligne : 
+
+[WARNING] Rule violated for class org.sebsy.cicd.Version: instructions covered ratio is 0.75, but expected minimum is 0.80
+
+![rapport Jacoco](image-6.png)
+
+![Rapport Jacoco 2](image-7.png)
+
+
+On ajoute ensuite les tests manquants pour nextPatch() : 
+
+@Test
+  @DisplayName("a fix increments only the patch")
+  void next_patch_increments_only_patch() {
+    Version next = Version.parse("1.4.2").nextPatch();
+
+    assertEquals("1.4.3", next.toString());
+  }
+
+  @Test
+  @DisplayName("negative version numbers are rejected")
+  void negative_numbers_are_rejected() {
+    assertThrows(IllegalArgumentException.class, () -> new Version(-1, 0, 0));
+  }
+
+  @Test
+  @DisplayName("non-numeric version parts are rejected")
+  void parse_rejects_non_numeric_parts() {
+    assertThrows(IllegalArgumentException.class, () -> Version.parse("1.a.2"));
+  }
+
+  @Test
+  @DisplayName("patch breaks ties when major and minor match")
+  void compare_uses_patch_when_major_and_minor_match() {
+    assertTrue(Version.parse("1.4.3").compareTo(Version.parse("1.4.2")) > 0);
+  }
+
+  On voit bien qu'avec l'ajout des tests manquants, le build fonctionne 
+
+  [INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.300 s
+[INFO] Finished at: 2026-12-17T11:33:54+01:00
+[INFO] ------------------------------------------------------------------------
+PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> 
+
+On regarde aussi le rapport Jacoco et on voit effectivement que nextPatch est passé à 100%
+
+![Rapport jacoco apres test](image-8.png)
+
 
 
