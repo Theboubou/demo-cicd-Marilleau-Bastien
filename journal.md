@@ -138,4 +138,11 @@ Le build fonctionne :
 [INFO] ------------------------------------------------------------------------
 
 
+Partie 3 : 
+
+On modifie le POM;XML POUR activer le seuill Jacocode 80%
+
+- **Prédiction :** Je pense que le build ne passera probablement pas les 80 % car aucun test n'appelle `nextPatch()`, et les cas d'erreur nombres négatifs et `NumberFormatException` ne sont pas testés non plus.
+
+
 
