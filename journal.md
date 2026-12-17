@@ -222,4 +222,20 @@ On regarde aussi le rapport Jacoco et on voit effectivement que nextPatch est pa
 ![Rapport jacoco apres test](image-8.png)
 
 
+Partie 4
+
+On ajoute les nouveaux plugins et on effectue à nouveau le test. Le build fonctionne bien.
+
+[INFO] --- spotbugs:4.10.4.1:check (spotbugs-check) @ demo-cicd ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  43.823 s
+[INFO] Finished at: 2026-12-17T13:27:06+01:00
+[INFO] ------------------------------------------------------------------------
+PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> 
+
 
