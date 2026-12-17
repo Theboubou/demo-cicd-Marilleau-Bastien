@@ -239,3 +239,21 @@ On ajoute les nouveaux plugins et on effectue à nouveau le test. Le build fonct
 PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> 
 
 
+On refait le test après l'ajout de la comparaison 
+
+
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  21.382 s
+[INFO] Finished at: 2026-12-17T13:35:19+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal com.github.spotbugs:spotbugs-maven-plugin:4.10.4.1:check (spotbugs-check) on project demo-cicd: failed with 1 bugs and 0 errors -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+
+
