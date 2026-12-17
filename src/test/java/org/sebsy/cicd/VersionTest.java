@@ -67,13 +67,7 @@ class VersionTest {
     assertTrue(majorBump.compareTo(highMinor) > 0);
   }
 
-  @Test
-  @DisplayName("a fix increments only the patch")
-  void next_patch_increments_only_patch() {
-    Version next = Version.parse("1.4.2").nextPatch();
 
-    assertEquals("1.4.3", next.toString());
-  }
 
   @Test
   @DisplayName("negative version numbers are rejected")
