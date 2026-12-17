@@ -257,3 +257,19 @@ On refait le test après l'ajout de la comparaison
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
 
 
+On fait la nouvelle pull request et on voit bien que les deux builds échouent 
+![alt text](image-9.png)
+
+La ligne d'erreur est la suivante dans le build 25  [ERROR] High: Comparison of String parameter using == or != in org.sebsy.cicd.Version.parse(String) [org.sebsy.cicd.Version] At Version.java:[line 22] ES_COMPARING_PARAMETER_STRING_WITH_EQ
+https://github.com/Theboubou/demo-cicd-Marilleau-Bastien/actions/runs/50056611365/job/154316360762?pr=2
+
+On voit que la règle reproche d'utiliser `==` au lieu de `.equals()` pour comparer une chaîne `String`, ce qui compare les références mémoire des objets plutôt que leur contenu textuel.
+
+On supprime ensuite les lignes qu'on a ajouté dans Version.Java et les test en local passent à nouveau
+
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  26.737 s
+[INFO] Finished at: 2026-12-17T13:56:31+01:00
+[INFO] ------------------------------------------------------------------------
+PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien> 
