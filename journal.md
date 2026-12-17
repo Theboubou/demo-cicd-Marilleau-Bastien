@@ -53,3 +53,89 @@ en revanche on a bien la ligne d'avertissement
  le Act au Version.parse("1.4.2"),
  et le assert à assertEquals(...)
 
+
+ Partie 2 : 
+
+@Test
+  @DisplayName("a breaking change resets minor and patch")
+  void next_major_resets_minor_and_patch() {
+    Version next = Version.parse("1.4.2").nextMajor();
+
+    assertEquals("2.0.0", next.toString());
+  }
+
+
+ On écrit tout d'abord un nouveau teste avant même d'écrire la méthode. On doit avoir une erreur rouge au lancement du test, c'est bien le cas ici : 
+
+ [INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.171 s
+[INFO] Finished at: 2026-12-17T10:53:41+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile (default-testCompile) on project demo-cicd: Compilation failure
+[ERROR] /C:/Users/TRUC/Documents/demo-cicd-Marilleau-Bastien/src/test/java/org/sebsy/cicd/VersionTest.java:[46,42] cannot find symbol
+[ERROR]   symbol:   method nextMajor()
+[ERROR]   location: class org.sebsy.cicd.Version
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+
+On ajoute ensuite la méthode dans le version.java, et cette fois le test passe (vert) : 
+
+/** A breaking change: the major moves and both minor and patch go back to zero. */
+  public Version nextMajor() {
+    return new Version(major + 1, 0, 0);
+  }
+
+ Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.615 s
+[INFO] Finished at: 2026-12-17T10:55:56+01:00
+[INFO] ------------------------------------------------------------------------
+
+
+On ajoute deux nouveaux tests :
+
+@Test
+  @DisplayName("parse accepts 0.0.0")
+  void parse_accepts_all_zeros() {
+    Version version = Version.parse("0.0.0");
+
+    assertEquals(0, version.major());
+    assertEquals(0, version.minor());
+    assertEquals(0, version.patch());
+  }
+
+  @Test
+  @DisplayName("major takes precedence over minor and patch")
+  void compare_prioritizes_major_over_minor_and_patch() {
+    Version majorBump = Version.parse("2.0.0");
+    Version highMinor = Version.parse("1.99.99");
+
+    assertTrue(majorBump.compareTo(highMinor) > 0);
+
+
+Le build fonctionne : 
+
+[INFO] --- jacoco:0.8.15:report (report) @ demo-cicd ---
+[INFO] Loading execution data file C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien\target\jacoco.exec
+[INFO] Analyzed bundle 'demo-cicd' with 2 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.588 s
+[INFO] Finished at: 2026-12-17T10:59:53+01:00
+[INFO] ------------------------------------------------------------------------
+
+
+
