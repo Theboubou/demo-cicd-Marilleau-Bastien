@@ -344,3 +344,27 @@ etape 18 :
  => CACHED [stage-1 2/3] WORKDIR /app                                                                     0.0s
  => [stage-1 3/3] COPY --from=build /app/target/demo-cicd-*.jar app.jar                                   0.0s
 ```
+
+
+### Étape 7 — Cache Docker en CI (2e run après modification de `App.java`)
+
+- **Prédiction (avant le 2e run) :** Même sur une machine neuve, le build devrait réutiliser des couches `CACHED` (`WORKDIR /app`, `COPY pom.xml .` et `RUN mvn -B dependency:go-offline`) car `cache-from: type=gha` restaure le cache enregistré par le 1er run sur GitHub Actions, et seules `COPY src ./src` et la suite devraient être relancées.
+- **Écart constaté :** Aucun écart : `cache-from: type=gha` a bien restauré le cache sur le runner neuf (`[build 2/6]`, `[build 3/6]` et `[build 4/6]` sont `CACHED`, seul le rapatriement des couches en cache prend ~7,5 s) et seules `COPY src ./src` et `mvn clean package` ont été réexécutées.
+- **Lignes `[build ...]` du 2e run :**
+```text
+#8 [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#8 resolve docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 done
+#8 DONE 0.0s
+#10 importing cache manifest from gha:17948220458640703130
+#10 DONE 0.3s
+#11 [build 2/6] WORKDIR /app
+#11 CACHED
+#12 [build 3/6] COPY pom.xml .
+#12 CACHED
+#13 [build 4/6] RUN mvn -B dependency:go-offline
+#13 CACHED
+#14 [build 5/6] COPY src ./src
+#14 DONE 3.3s
+#15 [build 6/6] RUN mvn -B clean package -DskipTests
+#15 DONE 2.3s
+```
