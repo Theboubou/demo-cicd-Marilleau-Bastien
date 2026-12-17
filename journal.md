@@ -40,3 +40,16 @@ Après retrait de la ligne if not found, on voit que le build passe malgré un p
 
 en revanche on a bien la ligne d'avertissement 
  Warning: No files were found with the provided path: camarcherapas/demo-cicd-*.jar. No artifacts will be uploaded.
+
+
+ ### TP8
+
+ Partie 1 : 
+
+ exemple d'analyse d'un test AAA.
+
+ Par exemple, pour le test parse_reads_the_three_numbers(),
+ le Arrange correspond à la chaine "1.4.2",
+ le Act au Version.parse("1.4.2"),
+ et le assert à assertEquals(...)
+
