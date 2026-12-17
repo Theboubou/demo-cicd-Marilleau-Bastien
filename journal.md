@@ -307,3 +307,64 @@ PS C:\Users\TRUC\Documents\demo-cicd-Marilleau-Bastien>
 etape 18 : 
 [WARNING] Rule violated for class org.sebsy.cicd.Version: instructions covered ratio is 0.75, but expected minimum is 0.80
 [ERROR] Failed to execute goal org.jacoco:jacoco-maven-plugin:0.8.15:check (check) on project demo-cicd: Coverage checks have not been met. See log for details. -> [Help 1]
+
+## TP 09
+
+### Étape 4 — Cache Docker (local)
+
+- **Prédiction (avant modification de `pom.xml`) :** La première instruction qui ne sera plus `CACHED` sera `COPY pom.xml .` (`[build 3/6]`), ce qui relancera en cascade toutes les étapes suivantes.
+- **Écart constaté :** le cache s'est bien cassé à `[build 3/6] COPY pom.xml .`, forçant la réexécution de `dependency:go-offline` (37,4 s), `COPY src ./src` et `mvn clean package` (3,3 s), alors que la modification de `App.java` gardait `dependency:go-offline` en cache.
+- **Build 1 (après modification de `App.java`) :**
+```text
+ => [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273  0.0s
+ => => resolve docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903  0.0s
+ => [stage-1 1/3] FROM docker.io/library/eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca48  0.0s
+ => => resolve docker.io/library/eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df  0.0s
+ => [internal] load build context                                                                         0.0s
+ => => transferring context: 3.25kB                                                                       0.0s
+ => CACHED [build 2/6] WORKDIR /app                                                                       0.0s
+ => CACHED [build 3/6] COPY pom.xml .                                                                     0.0s
+ => CACHED [build 4/6] RUN mvn -B dependency:go-offline                                                   0.0s
+ => [build 5/6] COPY src ./src                                                                            0.0s
+ => [build 6/6] RUN mvn -B clean package -DskipTests
+```
+- **Build 2 (après modification de `pom.xml`) :**
+```text
+ => [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273  0.0s
+ => => resolve docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903  0.0s
+ => [stage-1 1/3] FROM docker.io/library/eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca48  0.0s
+ => => resolve docker.io/library/eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df  0.0s
+ => [internal] load build context                                                                         0.0s
+ => => transferring context: 7.38kB                                                                       0.0s
+ => CACHED [build 2/6] WORKDIR /app                                                                       0.0s
+ => [build 3/6] COPY pom.xml .                                                                            0.0s
+ => [build 4/6] RUN mvn -B dependency:go-offline                                                         37.4s
+ => [build 5/6] COPY src ./src                                                                            0.1s
+ => [build 6/6] RUN mvn -B clean package -DskipTests                                                      3.3s
+ => CACHED [stage-1 2/3] WORKDIR /app                                                                     0.0s
+ => [stage-1 3/3] COPY --from=build /app/target/demo-cicd-*.jar app.jar                                   0.0s
+```
+
+
+### Étape 7 — Cache Docker en CI (2e run après modification de `App.java`)
+
+- **Prédiction (avant le 2e run) :** Même sur une machine neuve, le build devrait réutiliser des couches `CACHED` (`WORKDIR /app`, `COPY pom.xml .` et `RUN mvn -B dependency:go-offline`) car `cache-from: type=gha` restaure le cache enregistré par le 1er run sur GitHub Actions, et seules `COPY src ./src` et la suite devraient être relancées.
+- **Écart constaté :** Aucun écart : `cache-from: type=gha` a bien restauré le cache sur le runner neuf (`[build 2/6]`, `[build 3/6]` et `[build 4/6]` sont `CACHED`, seul le rapatriement des couches en cache prend ~7,5 s) et seules `COPY src ./src` et `mvn clean package` ont été réexécutées.
+- **Lignes `[build ...]` du 2e run :**
+```text
+#8 [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#8 resolve docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 done
+#8 DONE 0.0s
+#10 importing cache manifest from gha:17948220458640703130
+#10 DONE 0.3s
+#11 [build 2/6] WORKDIR /app
+#11 CACHED
+#12 [build 3/6] COPY pom.xml .
+#12 CACHED
+#13 [build 4/6] RUN mvn -B dependency:go-offline
+#13 CACHED
+#14 [build 5/6] COPY src ./src
+#14 DONE 3.3s
+#15 [build 6/6] RUN mvn -B clean package -DskipTests
+#15 DONE 2.3s
+```
